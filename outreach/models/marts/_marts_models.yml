@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: mart_hospital_benchmark
+    description: >
+      One row per hospital combining profile, HCAHPS (survey-weighted, Jul 2021 - Jun 2024)
+      and HRRP excess readmission ratios over the same period.
+    columns:
+      - name: facility_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_cms__hospital_info')
+                field: facility_id
+      - name: care_transition_quartile
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false

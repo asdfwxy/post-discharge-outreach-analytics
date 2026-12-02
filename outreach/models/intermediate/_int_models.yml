@@ -12,3 +12,8 @@ models:
               arguments:
                 values: [1, 2, 3]
                 quote: false
+  - name: int_hrrp_by_hospital
+    description: One row per hospital with excess readmission ratios by HRRP condition (Jul 2021 - Jun 2024)
+    columns:
+      - name: facility_id
+        data_tests: [unique, not_null]
