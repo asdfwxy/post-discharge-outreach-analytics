@@ -178,15 +178,6 @@ dbt build
 
 ---
 
-## Roadmap
-
-- [x] **Week 1:** Pipeline, time-aligned HCAHPS, hospital benchmark mart, first findings
-- [ ] **Week 2:** Social determinants (CDC PLACES), regression with controls, five-year trends, outreach priority score, CI with GitHub Actions
-- [ ] **Week 3:** Patient-level 30-day readmission logic in SQL on synthetic EHR data (Synthea), calibrated risk model
-- [ ] **Week 4:** Outreach ROI simulation and A/B test design, executive and staff Tableau dashboards, LLM-generated hospital briefs with automated fact-checking
-
----
-
 ## Data governance
 
 This project uses only public, hospital-level data and synthetic patient records. It does not process protected health information (PHI). A note on how the same pipeline would handle real PHI (HIPAA Safe Harbor de-identification, minimum-necessary access, no PHI sent to third-party APIs without a BAA) will be added in Week 4.
