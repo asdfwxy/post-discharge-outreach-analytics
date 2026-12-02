@@ -1,5 +1,7 @@
 # Post-Discharge Outreach Analytics
 
+[![dbt build](https://github.com/asdfwxy/post-discharge-outreach-analytics/actions/workflows/dbt.yml/badge.svg)](https://github.com/asdfwxy/post-discharge-outreach-analytics/actions/workflows/dbt.yml)
+
 **Do hospitals that prepare patients better for discharge have fewer Medicare readmission penalties, and which parts of the patient experience matter most?**
 
 This project links patient-experience surveys (HCAHPS) to the Medicare Hospital Readmissions Reduction Program (HRRP) for more than 2,500 U.S. hospitals over the **same three-year measurement period**. It is built as a tested dbt + DuckDB pipeline on public CMS and CDC data, tests whether the relationship survives controls for community social risk and hospital characteristics, and ends in an interactive Tableau dashboard. The analysis looks at the question from the side of a patient-engagement company deciding where post-discharge outreach is most likely to reduce readmissions.
@@ -53,7 +55,7 @@ Hospitals in poorer communities could score worse on both measures, so the raw c
 | Sample | Hospitals | Care transition | Discharge information |
 |---|---|---|---|
 | Main: all controls | 1,812 | −0.94 [−1.19, −0.68] | −1.08 [−1.35, −0.80] |
-| Robustness A: 4 broadly available county measures | 2,360 | −0.99 [−1.19, −0.78] | −1.25 [−1.47, −1.02] |
+| Robustness A: 4 broadly available county measures | 2,360 | −0.99 [−1.19, −0.78] | −1.24 [−1.47, −1.02] |
 | Robustness B: hospital characteristics only | 2,528 | −1.03 [−1.23, −0.84] | −1.32 [−1.52, −1.13] |
 
 *Percentage-point change in excess readmissions per 1-SD higher survey score, fully adjusted model; 95% confidence intervals in brackets; all p < 0.001.*
@@ -146,7 +148,7 @@ CMS / CDC CSVs ──► DuckDB ──► dbt: staging ──► intermediate �
 
 ### Data quality
 
-`dbt build` runs every model together with its tests:
+`dbt build` runs every model together with its tests, locally and in GitHub Actions on every push and pull request (the full pipeline is rebuilt from the raw downloads each time):
 
 - primary keys are unique and not null at every layer, including composite keys such as hospital × measure × release;
 - condition codes and quartiles only take expected values;
@@ -170,7 +172,7 @@ CMS / CDC CSVs ──► DuckDB ──► dbt: staging ──► intermediate �
 
 ```
 ├── scripts/
-│   ├── download.py                  # download current CMS / CDC files + manifest with download dates
+│   ├── download.py                  # download current + archived CMS files and CDC data, with a manifest
 │   ├── extract_hcahps_archive.py    # extract HCAHPS from archive zips and report their periods
 │   └── export_for_tableau.py        # export dashboard tables from DuckDB to CSV
 ├── analysis/
@@ -183,6 +185,7 @@ CMS / CDC CSVs ──► DuckDB ──► dbt: staging ──► intermediate �
 │   ├── seeds/county_name_overrides.csv
 │   └── macros/                      # weighted_avg.sql, county_key.sql
 ├── dashboards/overview.png
+├── .github/workflows/dbt.yml        # CI: download data, build all models, run all tests on every push / PR
 └── requirements.txt
 ```
 
@@ -200,12 +203,11 @@ cd post-discharge-outreach-analytics
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Current CMS and CDC files (writes data/raw/ and a manifest with download dates)
+# 1. Download current CMS / CDC files and the three archived HCAHPS releases
+#    (writes data/raw/ and a manifest with sources and download dates)
 python scripts/download.py
 
-# 2. Archived HCAHPS: download the April 2023, April 2024 and April 2025 hospital
-#    archives from https://data.cms.gov/provider-data/archived-data/hospitals
-#    into data/raw/archive_zips/, then:
+# 2. Extract hospital-level HCAHPS from the archives and report their periods
 python scripts/extract_hcahps_archive.py
 
 # 3. Build all models and run all tests
