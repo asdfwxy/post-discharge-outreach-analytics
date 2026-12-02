@@ -1,4 +1,5 @@
--- One row per hospital: profile + patient experience (Jul 2021 - Jun 2024) + readmissions (same period).
+-- One row per hospital: profile + patient experience (Jul 2021 - Jun 2024)
+-- + readmissions (same period) + county social-risk indicators.
 -- in_analysis_sample = reliable HCAHPS (3 periods, 300+ surveys) and at least 2 HRRP conditions reported.
 
 with info as (
@@ -11,6 +12,10 @@ hcahps as (
 
 readm as (
     select * from {{ ref('int_hrrp_by_hospital') }}
+),
+
+sdoh as (
+    select * from {{ ref('int_hospital_county_sdoh') }}
 ),
 
 joined as (
@@ -42,11 +47,23 @@ joined as (
         readm.err_hf,
         readm.err_hip_knee,
         readm.err_pn,
+        sdoh.county_fips,
+        sdoh.sdoh_match_level,
+        sdoh.food_insecurity_pct,
+        sdoh.housing_insecurity_pct,
+        sdoh.lack_transport_pct,
+        sdoh.loneliness_pct,
+        sdoh.snap_receipt_pct,
+        sdoh.uninsured_pct,
+        sdoh.disability_pct,
+        sdoh.diabetes_pct,
+        sdoh.copd_pct,
         coalesce(hcahps.is_reliable, false)
             and coalesce(readm.n_conditions_reported, 0) >= 2  as in_analysis_sample
     from info
     left join hcahps using (facility_id)
     left join readm  using (facility_id)
+    left join sdoh   using (facility_id)
 )
 
 select
