@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_hcahps_hrrp_period
+    description: One row per hospital, HCAHPS survey-weighted over Jul 2021 - Jun 2024 (aligned with HRRP)
+    columns:
+      - name: facility_id
+        data_tests: [unique, not_null]
+      - name: n_periods
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+                quote: false

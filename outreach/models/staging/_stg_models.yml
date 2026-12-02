@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_cms__hospital_info
+    description: One row per Medicare-certified hospital
+    columns:
+      - name: facility_id
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests: [not_null]
+
+  - name: stg_cms__hrrp
+    description: One row per hospital x HRRP condition
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "facility_id || '-' || measure_name"
+    columns:
+      - name: facility_id
+        data_tests: [not_null]
+      - name: condition
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['AMI', 'CABG', 'COPD', 'HF', 'HIP-KNEE', 'PN']
+
+  - name: stg_cms__hcahps
+    description: One row per hospital x HCAHPS measure (long format)
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "facility_id || '-' || measure_id"
+    columns:
+      - name: facility_id
+        data_tests: [not_null]
+      - name: measure_id
+        data_tests: [not_null]
+  
+  - name: stg_cms__hcahps_archive
+    description: Archived HCAHPS, one row per release x hospital x measure (long format)
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "facility_id || '-' || measure_id || '-' || release_date"
+    columns:
+      - name: release_date
+        data_tests: [not_null]
+      - name: period_start
+        data_tests: [not_null]

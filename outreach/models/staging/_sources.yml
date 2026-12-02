@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: cms
+    description: CMS Provider Data Catalog downloads (see data/raw/manifest.json)
+    meta:
+      external_location: "read_csv('../data/raw/{name}.csv', all_varchar = true, header = true)"
+    tables:
+      - name: hcahps_hospital
+        description: HCAHPS patient survey, one row per hospital x survey answer
+      - name: hrrp_hospital
+        description: Hospital Readmissions Reduction Program, one row per hospital x condition
+      - name: hospital_general_info
+        description: One row per hospital
+      - name: hcahps_archive
+        description: Archived HCAHPS releases aligned to the HRRP period (Jul 2021 - Jun 2024)
+        meta:
+          external_location: "read_csv('../data/raw/hcahps_archive/*.csv', all_varchar = true, header = true, filename = true, union_by_name = true)"
+          
