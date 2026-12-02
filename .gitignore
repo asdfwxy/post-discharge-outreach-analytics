@@ -223,13 +223,13 @@ __marimo__/
 .streamlit/secrets.toml
 .DS_Store
 
-# 数据和密钥不进仓库
+# DuckDB
 data/
 *.duckdb
 .env
 tools/
 
-# dbt 产物
+# dbt 
 outreach/target/
 outreach/logs/
 outreach/dbt_packages/
