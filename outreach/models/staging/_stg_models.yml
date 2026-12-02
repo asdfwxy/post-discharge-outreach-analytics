@@ -47,3 +47,13 @@ models:
         data_tests: [not_null]
       - name: period_start
         data_tests: [not_null]
+  
+  - name: stg_cdc__places_county
+    description: One row per county with selected CDC PLACES crude prevalence estimates (%)
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "state || '-' || county_key"
+    columns:
+      - name: county_fips
+        data_tests: [unique, not_null]

@@ -16,4 +16,11 @@ sources:
         description: Archived HCAHPS releases aligned to the HRRP period (Jul 2021 - Jun 2024)
         meta:
           external_location: "read_csv('../data/raw/hcahps_archive/*.csv', all_varchar = true, header = true, filename = true, union_by_name = true)"
-          
+
+  - name: cdc
+    description: CDC PLACES county-level estimates (downloaded by scripts/download.py)
+    meta:
+      external_location: "read_csv('../data/raw/{name}.csv', all_varchar = true, header = true)"
+    tables:
+      - name: cdc_places_county
+        description: One row per U.S. county with health and social-need prevalence estimates

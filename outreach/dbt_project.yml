@@ -39,4 +39,8 @@ models:
     marts:
       +materialized: table
 
-    
+seeds:
+  outreach:
+    county_name_overrides:
+      +column_types:
+        county_fips: varchar
