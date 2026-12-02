@@ -1,0 +1,34 @@
+name: dbt build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download CMS / CDC data
+        run: python scripts/download.py
+
+      - name: Extract archived HCAHPS
+        run: python scripts/extract_hcahps_archive.py
+
+      - name: Build models and run tests
+        working-directory: outreach
+        run: dbt build
+
+      - name: Regression smoke test
+        run: python analysis/regression_sdoh.py
+        
